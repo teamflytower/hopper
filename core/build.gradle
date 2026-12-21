@@ -1,0 +1,36 @@
+// The collector's rules, in plain Java: what to send, when, and what to do with each reply. No
+// Minecraft code, so it is tested on its own and shared by every loader.
+plugins {
+    id 'java-library'
+}
+
+version = providers.gradleProperty('mod_version').get()
+group = 'dev.flytower'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Minecraft ships Gson, so the mod doesn't bundle it.
+    compileOnly "com.google.code.gson:gson:${project.gson_version}"
+
+    testImplementation "com.google.code.gson:gson:${project.gson_version}"
+    testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+    // The batches Stats itself is tested with (format/, copied from the Stats repo).
+    systemProperty 'fixtures', rootProject.file('format/fixtures').absolutePath
+}

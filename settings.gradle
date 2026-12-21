@@ -1,0 +1,12 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+rootProject.name = 'hopper'
+
+// core: the batching, queue and sending rules, in plain Java with no Minecraft code, shared by
+// every loader. fabric: the Fabric mod that reads the game's counters and hands them to core.
+include 'core', 'fabric'
