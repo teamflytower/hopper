@@ -9,8 +9,9 @@ so a lost batch loses nothing and a batch sent twice counts nothing twice.
 
 ## Install (Fabric)
 
-1. Put `hopper-fabric-<version>.jar` in the server's `mods` folder. It needs Fabric Loader and
-   Minecraft 26.1 or newer, and nothing else.
+1. Download `hopper-fabric-<version>.jar` from the
+   [latest release](https://github.com/teamflytower/hopper/releases/latest) and put it in the server's
+   `mods` folder. It needs Fabric Loader and Minecraft 26.1 or newer, and nothing else.
 2. Start the server once. Hopper writes `config/flytower-hopper/hopper.properties`.
 3. Paste your server key into it and restart.
 
@@ -46,6 +47,12 @@ Needs Java 25.
 - `fabric/` is the Fabric mod: it reads the counters, joins and leaves.
 - `format/` is the batch format, copied from Flytower Stats. Core's tests replay every fixture in
   it. Don't edit it here.
+
+## Releasing
+
+Pull requests merge into `dev`, each with a note in [.changeset/](.changeset/README.md). A release
+pull request from `dev` to `main` stays open with the notes so far; merging it (a plain merge)
+builds the jar, tags `hopper-vYEAR.MONTH.N` and publishes the release.
 
 ## Licence
 
