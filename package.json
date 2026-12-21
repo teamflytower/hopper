@@ -5,6 +5,12 @@
   "packageManager": "bun@1.4.4",
   "scripts": {
     "changeset": "bun scripts/changeset.ts",
+    "format": "oxfmt",
+    "lint": "oxlint && oxfmt --check",
     "test": "bun test scripts"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0"
   }
 }
