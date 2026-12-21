@@ -216,8 +216,14 @@ public final class Engine {
         long wait = p.flushAfter() != null ? p.flushAfter() * 1000 : DEFAULT_FLUSH_MS;
         switch (p.type()) {
             case "too-early" -> {
-                if (eventsOnly) lastEventsOnlyAt = now;
-                else valuesDueAt = now + wait;
+                // Events wait only as long as Stats asks, not a whole gap: the gap is timed from
+                // when Stats received the last one, so a refusal is usually off by a moment.
+                if (eventsOnly) {
+                    long eventsWait = p.flushAfter() != null ? p.flushAfter() * 1000 : EVENTS_GAP_MS;
+                    lastEventsOnlyAt = now + eventsWait - EVENTS_GAP_MS;
+                } else {
+                    valuesDueAt = now + wait;
+                }
             }
             case "too-large" -> {
                 playerLimit = Math.max(1, batch.players().size() / 2);
