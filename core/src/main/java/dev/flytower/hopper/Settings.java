@@ -9,7 +9,7 @@ import java.util.Properties;
 
 /** hopper.properties: the server key, and where batches go. Written with notes on first start. */
 public record Settings(String key, String endpoint) {
-    public static final String DEFAULT_ENDPOINT = "https://stats-ingest.flytower.workers.dev";
+    public static final String DEFAULT_ENDPOINT = "https://stats.flytower.dev/api/ingest";
 
     private static final String TEMPLATE = """
             # Hopper sends this server's player statistics to Flytower Stats.
