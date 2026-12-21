@@ -86,7 +86,12 @@ describe('the pull request check', () => {
   })
 
   it('needs nothing for docs, tests, scripts or workflows', () => {
-    const paths = ['README.md', '.github/workflows/ci.yml', 'scripts/x.ts', 'core/src/test/java/ATest.java']
+    const paths = [
+      'README.md',
+      '.github/workflows/ci.yml',
+      'scripts/x.ts',
+      'core/src/test/java/ATest.java',
+    ]
     expect(
       checkPullRequest(
         paths.map((path) => ({ path, source: null })),
