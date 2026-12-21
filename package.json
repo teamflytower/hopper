@@ -1,0 +1,10 @@
+{
+  "name": "hopper",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "changeset": "bun scripts/changeset.ts",
+    "test": "bun test scripts"
+  }
+}
