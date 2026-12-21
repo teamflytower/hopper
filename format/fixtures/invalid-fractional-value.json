@@ -1,0 +1,29 @@
+{
+  "description": "Counters are whole numbers.",
+  "valid": false,
+  "batch": {
+    "format": 1,
+    "collector": {
+      "instance": "0f6c1d2e-7a54-4c1b-9a43-3d2f8e1b6c70",
+      "seq": 4182,
+      "name": "hopper-fabric",
+      "version": "1.0.0",
+      "minecraft": "26.1",
+      "onlineMode": true
+    },
+    "world": "b7e1c0a4-2f6d-4f0e-8c55-91a7d3e2f104",
+    "sentAt": "2026-12-21T15:04:05.123Z",
+    "players": [
+      {
+        "uuid": "069a79f4-44e9-4726-a5be-fca90e38aaf5",
+        "name": "Notch",
+        "stats": {
+          "minecraft:custom": {
+            "minecraft:jump": 1.5
+          }
+        }
+      }
+    ],
+    "events": []
+  }
+}
