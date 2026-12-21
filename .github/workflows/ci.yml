@@ -29,8 +29,14 @@ jobs:
           if-no-files-found: error
 
   smoke:
-    name: Start a real server
+    name: Start a real ${{ matrix.minecraft }} server
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest and newest versions fabric.mod.json accepts, so a hook that moved between
+        # them shows up here. The build job compiles against gradle.properties' version.
+        minecraft: ['26.1.2', '26.4.1']
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
@@ -45,7 +51,7 @@ jobs:
           mkdir -p fabric/run/smoke
           echo 'eula=true' > fabric/run/smoke/eula.txt
           printf 'level-type=minecraft\\:flat\nonline-mode=false\nspawn-protection=0\n' > fabric/run/smoke/server.properties
-          timeout 900 ./gradlew :fabric:runSmoke --no-daemon --console=plain 2>&1 | tee smoke.log || true
+          timeout 900 ./gradlew :fabric:runSmoke -Pminecraft_version=${{ matrix.minecraft }} --no-daemon --console=plain 2>&1 | tee smoke.log || true
           grep -q 'Hopper smoke test passed' smoke.log
           grep -q 'Hopper smoke test: stopped' smoke.log
           test -s fabric/run/smoke/world/flytower-stats-world
