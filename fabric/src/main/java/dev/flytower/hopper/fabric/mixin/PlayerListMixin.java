@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Joins, and leaves with the player's last values, read before they are removed. */
+/** Joins, and leaves with the player's last values, read as the game saves them. */
 @Mixin(PlayerList.class)
 abstract class PlayerListMixin {
     @Inject(method = "placeNewPlayer", at = @At("TAIL"))
@@ -18,7 +18,13 @@ abstract class PlayerListMixin {
         HopperFabric.joined(player);
     }
 
-    @Inject(method = "remove", at = @At("HEAD"))
+    // Just before the game saves them, so the game has already counted this leave (leave_game)
+    // and Hopper sends the same values the stats file gets.
+    @Inject(
+            method = "remove",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/server/players/PlayerList;save(Lnet/minecraft/server/level/ServerPlayer;)V"))
     private void hopper$left(ServerPlayer player, CallbackInfo ci) {
         HopperFabric.left(player);
     }

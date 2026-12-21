@@ -258,6 +258,24 @@ class EngineTest {
     }
 
     @Test
+    void refusedEventsWaitOnlyAsLongAsStatsAsks() {
+        set(NOTCH, "minecraft:jump", 4);
+        step(); // values sent, so the next batch is events alone
+        engine.event(Event.join(NOTCH, Instant.ofEpochMilli(now)));
+        answers.add(problem("too-early", 429, 1L));
+        step();
+        assertTrue(BatchJson.decode(sent.getLast()).eventsOnly());
+        assertFalse(engine.inFlight());
+        // Not a whole 5 second gap: Stats said one second.
+        assertEquals(now + 1_000, step());
+        now += 1_000;
+        step();
+        assertEquals(3, sent.size());
+        assertTrue(last().eventsOnly());
+        assertEquals(1, last().events().size());
+    }
+
+    @Test
     void anInvalidBatchIsDroppedAndLogged() {
         set(NOTCH, "minecraft:jump", 4);
         answers.add(problem("invalid", 422, null));
