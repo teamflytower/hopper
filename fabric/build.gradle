@@ -1,0 +1,56 @@
+// The Fabric mod: reads the game's own stat counters, joins and leaves, and hands them to core,
+// which decides what to send and when. Built with ./gradlew build at the root.
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = providers.gradleProperty('mod_version').get()
+group = 'dev.flytower'
+base.archivesName = 'hopper-fabric'
+
+evaluationDependsOn(':core')
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation project(':core')
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+loom {
+    runs {
+        // Starts a real server that checks every mixin applies, then stops itself. CI runs it
+        // (.github/workflows/ci.yml) as ./gradlew :fabric:runSmoke.
+        smoke {
+            server()
+            name = 'Smoke test'
+            vmArg '-Dhopper.smoke=true'
+            runDir = 'run/smoke'
+            ideConfigGenerated = false
+        }
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    // One jar: core's classes go inside the mod.
+    from(project(':core').sourceSets.main.output)
+    from(rootProject.file('LICENSE'))
+    // Reproducible: the same source gives the same jar, so its hash can be checked.
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
