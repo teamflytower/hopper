@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "flytower-hopper",
+  "version": "${version}",
+  "name": "Hopper",
+  "description": "Sends this server's player statistics to Flytower Stats, for leaderboards, player profiles and Discord. It reads the counters the game already keeps and sends their current values.",
+  "authors": ["Flytower"],
+  "contact": {
+    "homepage": "https://flytower.dev",
+    "sources": "https://github.com/teamflytower/hopper",
+    "issues": "https://github.com/teamflytower/hopper/issues"
+  },
+  "license": "MIT",
+  "environment": "server",
+  "mixins": ["flytower-hopper.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17",
+    "minecraft": ">=26.1 <27",
+    "java": ">=25"
+  }
+}

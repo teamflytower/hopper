@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      # Core's tests replay format/fixtures, the batches Stats itself is tested with.
+      - name: Build and test
+        run: ./gradlew build --no-daemon --console=plain
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hopper-fabric
+          path: fabric/build/libs/hopper-fabric-*.jar
+          if-no-files-found: error
+
+  smoke:
+    name: Start a real server
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      # Unit tests can't tell whether Hopper's hooks still fit the game: a server that starts
+      # with every mixin applied, then stops itself, can.
+      - name: Start a server with Hopper, then stop it
+        run: |
+          mkdir -p fabric/run/smoke
+          echo 'eula=true' > fabric/run/smoke/eula.txt
+          printf 'level-type=minecraft\\:flat\nonline-mode=false\nspawn-protection=0\n' > fabric/run/smoke/server.properties
+          timeout 900 ./gradlew :fabric:runSmoke --no-daemon --console=plain 2>&1 | tee smoke.log || true
+          grep -q 'Hopper smoke test passed' smoke.log
+          grep -q 'Hopper smoke test: stopped' smoke.log
+          test -s fabric/run/smoke/world/flytower-stats-world

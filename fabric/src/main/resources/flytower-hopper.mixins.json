@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.flytower.hopper.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "server": ["MinecraftServerMixin", "PlayerListMixin", "StatsCounterAccessor"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
