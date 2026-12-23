@@ -6,6 +6,7 @@ import dev.flytower.hopper.Hiding;
 import dev.flytower.hopper.Hopper;
 import dev.flytower.hopper.HttpTransport;
 import dev.flytower.hopper.Ids;
+import dev.flytower.hopper.Linking;
 import dev.flytower.hopper.Log;
 import dev.flytower.hopper.PlayerValues;
 import dev.flytower.hopper.Settings;
@@ -55,6 +56,7 @@ public final class HopperFabric {
 
     private static Hopper hopper;
     private static Hiding hiding;
+    private static Linking linking;
 
     private HopperFabric() {}
 
@@ -84,6 +86,7 @@ public final class HopperFabric {
             hopper = new Hopper(engine, LOG);
             hopper.start();
             hiding = new Hiding(settings.endpoint(), settings.key(), userAgent, Duration.ofSeconds(15), LOG);
+            linking = new Linking(settings.endpoint(), settings.key(), userAgent, Duration.ofSeconds(15), LOG);
             LOGGER.info("Hopper is sending this server's stats to Flytower Stats");
         } catch (Exception e) {
             LOGGER.error("Hopper couldn't start, so it isn't sending stats", e);
@@ -94,6 +97,11 @@ public final class HopperFabric {
     /** For /stats hide and show, or null when this server isn't sending stats. */
     static Hiding hiding() {
         return hiding;
+    }
+
+    /** For /stats link, or null when this server isn't sending stats. */
+    static Linking linking() {
+        return linking;
     }
 
     public static void joined(ServerPlayer player) {
@@ -116,6 +124,7 @@ public final class HopperFabric {
         Hopper h = hopper;
         hopper = null;
         hiding = null;
+        linking = null;
         if (h == null) return;
         try {
             h.stop(online(server), Instant.now());
@@ -154,8 +163,9 @@ public final class HopperFabric {
             throw new IllegalStateException("The stats counter accessor didn't apply");
         }
         online(server);
-        // From the console it only answers that it's for players, which CI looks for in the log.
+        // From the console they only answer that they're for players, which CI looks for in the log.
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "stats hide");
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "stats link");
         LOGGER.info("Hopper smoke test passed on Minecraft {}", version("minecraft"));
         server.halt(false);
     }

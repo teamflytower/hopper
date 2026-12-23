@@ -27,6 +27,15 @@ Anyone can keep themselves off this server's stats pages, with no account:
 It only covers this server. Someone who has hidden on the Flytower Stats website shows themselves
 again there.
 
+They can also link their player on this server to their Flytower account:
+
+- `/stats link` gives a code to type at [stats.flytower.dev/link](https://stats.flytower.dev/link).
+- `/stats link <code>` uses a code from that page. It says whose account it is and asks before
+  linking.
+
+Nobody needs to link to appear on a leaderboard. Flytower Stats decides which servers can link
+players, and a server in offline mode can't.
+
 ## What it keeps on disk
 
 | File                                       | What it is                                                     |
