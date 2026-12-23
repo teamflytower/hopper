@@ -62,4 +62,5 @@ jobs:
           timeout 900 ./gradlew :fabric:runSmoke -Pminecraft_version=${{ matrix.minecraft }} --no-daemon --console=plain 2>&1 | tee smoke.log || true
           grep -q 'Hopper smoke test passed' smoke.log
           grep -q 'Hopper smoke test: stopped' smoke.log
+          grep -q 'Only a player can use this' smoke.log
           test -s fabric/run/smoke/world/flytower-stats-world

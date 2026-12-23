@@ -17,6 +17,16 @@ so a lost batch loses nothing and a batch sent twice counts nothing twice.
 
 Hopper runs on dedicated servers only and does nothing on a client.
 
+## For players
+
+Anyone can keep themselves off this server's stats pages, with no account:
+
+- `/stats hide` hides you here. Your stats are kept, so you can come back.
+- `/stats show` brings you back.
+
+It only covers this server. Someone who has hidden on the Flytower Stats website shows themselves
+again there.
+
 ## What it keeps on disk
 
 | File                                       | What it is                                                     |
