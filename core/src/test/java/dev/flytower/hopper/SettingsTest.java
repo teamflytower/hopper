@@ -32,6 +32,24 @@ class SettingsTest {
     }
 
     @Test
+    void savesAKeyAndLeavesTheRest() throws IOException {
+        Path file = dir.resolve("hopper.properties");
+        Settings.load(file);
+        String template = Files.readString(file);
+        Settings.saveKey(file, "fsk_new");
+        assertEquals(template.replace("\nkey=\n", "\nkey=fsk_new\n"), Files.readString(file));
+        assertEquals("fsk_new", Settings.load(file).key());
+
+        // The last of two would win, and a file may have none.
+        Files.writeString(file, "# key=x\n key : fsk_a\nkeys=1\nkey=fsk_b");
+        Settings.saveKey(file, "fsk_new");
+        assertEquals("# key=x\nkey=fsk_new\nkeys=1\n", Files.readString(file));
+        Files.writeString(file, "endpoint=http://localhost\n");
+        Settings.saveKey(file, "fsk_new");
+        assertEquals(new Settings("fsk_new", "http://localhost"), Settings.load(file));
+    }
+
+    @Test
     void keepsAnIdOnceMade() throws IOException {
         Path file = dir.resolve("world/flytower-stats-world");
         String id = Ids.readOrCreate(file);

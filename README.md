@@ -13,7 +13,13 @@ so a lost batch loses nothing and a batch sent twice counts nothing twice.
    [latest release](https://github.com/teamflytower/hopper/releases/latest) and put it in the server's
    `mods` folder. It needs Fabric Loader and Minecraft 26.1 or newer, and nothing else.
 2. Start the server once. Hopper writes `config/flytower-hopper/hopper.properties`.
-3. Paste your server key into it and restart.
+3. Get a setup code from your server's page at [stats.flytower.dev/manage](https://stats.flytower.dev/manage)
+   and type `/stats setup <code>` in the console, or in game as an operator (level 4). Hopper starts
+   sending straight away.
+
+A code works once and lasts 15 minutes. Hopper swaps it for a server key and saves that in
+`hopper.properties`. You can also make a key on the website, paste it into that file yourself and
+restart.
 
 Hopper runs on dedicated servers only and does nothing on a client.
 

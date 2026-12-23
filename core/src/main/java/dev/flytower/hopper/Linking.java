@@ -55,7 +55,6 @@ public final class Linking {
     private static final int MAX_CODE = 32;
     /** As long as a code lasts. */
     private static final long CONFIRM_NANOS = Duration.ofMinutes(5).toNanos();
-    private static final int MAX_ACCOUNT = 64;
 
     /** A code whose account the player has been shown, by {@code System.nanoTime} deadline. */
     private record Shown(String code, long until) {}
@@ -172,20 +171,9 @@ public final class Linking {
         return o.get("status").getAsString().equals(status) ? o : null;
     }
 
-    /**
-     * The account's name, fit to show in chat. Its owner chose it, so it can't bring colours, line
-     * breaks or hidden characters that would make the question read as something else.
-     */
+    /** The account's name, which its owner chose, or null if it has none. */
     private static String account(JsonObject o) {
         JsonElement name = o.get("account");
-        if (name == null || name.isJsonNull()) return null;
-        String plain = name.getAsString()
-                .replaceAll("§.?", "")
-                .replaceAll("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]", "")
-                .strip();
-        if (plain.codePointCount(0, plain.length()) > MAX_ACCOUNT) {
-            plain = plain.substring(0, plain.offsetByCodePoints(0, MAX_ACCOUNT)) + "…";
-        }
-        return plain.isEmpty() ? null : plain;
+        return name == null || name.isJsonNull() ? null : ShownText.clean(name.getAsString());
     }
 }

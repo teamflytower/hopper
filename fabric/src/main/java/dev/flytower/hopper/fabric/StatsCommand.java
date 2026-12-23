@@ -5,26 +5,35 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.flytower.hopper.Hiding;
 import dev.flytower.hopper.Linking;
+import dev.flytower.hopper.Setup;
 import dev.flytower.hopper.fabric.mixin.CommandSourceStackAccessor;
+import java.io.IOException;
 import java.net.URI;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.server.rcon.RconConsoleSource;
 
 /**
  * {@code /stats hide}, {@code /stats show} and {@code /stats link}. Anyone may use them, for
  * themselves only: Stats takes this server's word for who asked, so there is no way to name
- * another player.
+ * another player. {@code /stats setup} is for whoever runs the server: the console, and operators
+ * who may also stop it.
  */
 public final class StatsCommand {
     private static final String LINK_PAGE = "stats.flytower.dev/link";
+    private static final String MANAGE_PAGE = "stats.flytower.dev/manage";
 
     private StatsCommand() {}
 
@@ -40,7 +49,57 @@ public final class StatsCommand {
                                 .executes(c -> {
                                     String code = StringArgumentType.getString(c, "code");
                                     return link(c.getSource(), (l, uuid, name) -> l.check(uuid, name, code));
-                                }))));
+                                })))
+                .then(Commands.literal("setup")
+                        // As Commands.LEVEL_OWNERS, which 26.4 moved to another class. 26.4 also refuses to
+                        // start with a check that isn't one of its own.
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
+                        .executes(c -> {
+                            c.getSource().sendFailure(Component.literal("Get a code from your server's page at "
+                                    + MANAGE_PAGE + ", then type /stats setup and the code."));
+                            return 0;
+                        })
+                        .then(Commands.argument("code", text())
+                                .executes(c -> setup(c.getSource(), StringArgumentType.getString(c, "code"))))));
+    }
+
+    private static int setup(CommandSourceStack source, String code) {
+        Setup setup = HopperFabric.setup();
+        if (setup == null) {
+            source.sendFailure(Component.literal("Hopper couldn't start. The server log says why."));
+            return 0;
+        }
+        MinecraftServer server = source.getServer();
+        CommandSource typedBy = ((CommandSourceStackAccessor) source).hopper$source();
+        setup.use(code)
+                .thenAcceptAsync(
+                        answer -> {
+                            Component message = connect(server, answer);
+                            // RCON has stopped listening by now, so its answer goes in the log.
+                            (typedBy instanceof RconConsoleSource ? server : typedBy).sendSystemMessage(message);
+                        },
+                        server);
+        return 1;
+    }
+
+    /** Starts sending if there is a new key, on the server thread. Says how it went. */
+    private static Component connect(MinecraftServer server, Setup.Answer answer) {
+        return switch (answer) {
+            case Setup.Answer.Refused r -> failure(r.message());
+            case Setup.Answer.Connected c -> {
+                try {
+                    HopperFabric.connect(server, c.settings());
+                } catch (IOException | RuntimeException e) {
+                    HopperFabric.LOGGER.error("Hopper has its key but couldn't start sending", e);
+                    yield failure("Hopper has its key but couldn't start sending. The server log says why.");
+                }
+                String name = c.server() == null ? "your server" : "\"" + c.server() + "\"";
+                yield c.saved()
+                        ? Component.literal("Connected. This server's stats now go to " + name + " on Flytower Stats.")
+                        : failure("Connected to " + name + " on Flytower Stats, but only until the server restarts,"
+                                + " as Hopper couldn't save its key. The server log says why.");
+            }
+        };
     }
 
     /**

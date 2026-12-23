@@ -38,6 +38,11 @@ public final class Hopper {
         queue(() -> engine.event(Event.join(uuid, at)));
     }
 
+    /** Sends with a new key from now on, once any batch already on its way has been answered. */
+    public void reconnect(Transport transport) {
+        queue(() -> engine.reconnect(transport));
+    }
+
     /** A player leaving, with their values read just before they left. */
     public void left(PlayerValues last, Instant at) {
         queue(() -> {

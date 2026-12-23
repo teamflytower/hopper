@@ -41,7 +41,7 @@ public final class Engine {
     static final int MAX_GZIPPED_BYTES = 1024 * 1024;
     static final int MAX_JSON_BYTES = 16 * 1024 * 1024;
 
-    /** Why Hopper stopped sending. It needs the owner, and starts again on the next restart. */
+    /** Why Hopper stopped sending. It needs the owner, and starts again on a restart or with a new key. */
     public enum Stopped {
         KEY_REFUSED,
         OUTDATED
@@ -49,7 +49,7 @@ public final class Engine {
 
     private final CollectorInfo collector;
     private final String world;
-    private final Transport transport;
+    private Transport transport;
     private final StateFile file;
     private final Log log;
     private final Supplier<List<PlayerValues>> online;
@@ -103,6 +103,19 @@ public final class Engine {
     public void event(Event event) {
         pending.event(world, event);
         dirty = true;
+    }
+
+    /**
+     * Sends with a new key from now on, straight away. What was waiting goes too, and everyone's
+     * values go again in full, as the key may be for another server that hasn't had them.
+     */
+    public void reconnect(Transport transport) {
+        this.transport = transport;
+        if (stopped == Stopped.KEY_REFUSED) stopped = null;
+        acked.clear();
+        failures = 0;
+        retryAt = 0;
+        valuesDueAt = 0;
     }
 
     public Stopped stopped() {
@@ -231,8 +244,9 @@ public final class Engine {
             }
             case "unauthorised" -> {
                 stopped = Stopped.KEY_REFUSED;
-                log.error("Stats refused Hopper's server key, so Hopper has stopped sending. Check the key in"
-                        + " config/flytower-hopper/hopper.properties, then restart the server. Nothing is lost.");
+                log.error("Stats refused Hopper's server key, so Hopper has stopped sending. Get a setup code"
+                        + " from your server's page at stats.flytower.dev/manage, then type /stats setup and the"
+                        + " code. Nothing is lost.");
             }
             case "collector-outdated" -> {
                 stopped = Stopped.OUTDATED;

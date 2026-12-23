@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
- * Calls to Stats that a player asked for with a command. They run on the HTTP client's threads, so
+ * Calls to Stats that someone asked for with a command. They run on the HTTP client's threads, so
  * neither the game nor a batch being sent holds them up. Nothing is sent twice: the player tries
  * again if they want to.
  */
@@ -37,6 +37,7 @@ final class PlayerCalls {
     /** Players waiting for an answer, so nobody can pile up calls by repeating the command. */
     private final Set<String> asking = ConcurrentHashMap.newKeySet();
 
+    /** @param key null for calls made before there is one */
     PlayerCalls(String endpoint, String key, String userAgent, Duration timeout) {
         this.base = endpoint.replaceAll("/+$", "");
         this.key = key;
@@ -53,8 +54,8 @@ final class PlayerCalls {
         if (!asking.add(uuid)) return Optional.empty();
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(base + path))
                 .timeout(timeout)
-                .header("Authorization", "Bearer " + key)
                 .header("User-Agent", userAgent);
+        if (key != null) request.header("Authorization", "Bearer " + key);
         if (json == null) {
             request.method(method, HttpRequest.BodyPublishers.noBody());
         } else {
