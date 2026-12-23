@@ -36,6 +36,7 @@ public final class Linking {
     static final Answer.Refused STILL_ASKING = new Answer.Refused("Still working on the last one. Give it a moment.");
     static final Answer.Refused BAD_CODE = new Answer.Refused(
             "That code is wrong, already used or out of date. Get a new one at stats.flytower.dev/link");
+    /** Only Stats before per-server links says this, so format/LINKING.md no longer lists it. */
     static final Answer.Refused UNAVAILABLE =
             new Answer.Refused("You can't link your account from this server at the moment.");
     static final Answer.Refused OFFLINE_MODE = new Answer.Refused(
