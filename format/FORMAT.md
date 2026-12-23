@@ -110,6 +110,34 @@ clocks never need to agree. Errors are RFC 7807 problem details (`application/pr
   and `at`. Where the `seq` check can't help (a body too large to read, or a key revoked while a
   reply was lost), events that come back in a later batch still count once.
 
+- **Players who deleted their stats are ignored.** Their values and events are accepted and
+  thrown away, so a collector never needs to know who they are.
+
+## Hiding a player
+
+A player can ask, in the game, to be left out of this server's stats pages, with no account.
+Send this with the server's key:
+
+```http
+PUT /v1/players/<uuid>/hidden
+Authorization: Bearer <server key>
+```
+
+`DELETE` on the same path shows them again. Only send either when the player themselves asked,
+such as with a command, and only for their own UUID. It changes this server alone. Keep sending
+their values either way.
+
+Both answer `200` with how things now stand:
+
+| Body                                      | What it means                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------------ |
+| `{ "hidden": true, "source": "game" }`    | Hidden, and `DELETE` undoes it                                           |
+| `{ "hidden": true, "source": "website" }` | Hidden by their choice on the website, which is where they can change it |
+| `{ "hidden": false, "source": null }`     | Shown                                                                    |
+
+Errors are the same problem details as for batches. After a 5xx or no reply, tell the player it
+didn't work and let them try again: repeating either is safe.
+
 ## Rules for collectors
 
 A collector keeps **pending** values and events, and cuts a batch from them only when it sends.

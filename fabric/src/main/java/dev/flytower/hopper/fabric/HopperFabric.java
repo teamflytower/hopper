@@ -2,6 +2,7 @@ package dev.flytower.hopper.fabric;
 
 import dev.flytower.hopper.CollectorInfo;
 import dev.flytower.hopper.Engine;
+import dev.flytower.hopper.Hiding;
 import dev.flytower.hopper.Hopper;
 import dev.flytower.hopper.HttpTransport;
 import dev.flytower.hopper.Ids;
@@ -53,6 +54,7 @@ public final class HopperFabric {
     };
 
     private static Hopper hopper;
+    private static Hiding hiding;
 
     private HopperFabric() {}
 
@@ -74,20 +76,24 @@ public final class HopperFabric {
             String minecraft = version("minecraft");
             CollectorInfo collector = new CollectorInfo(
                     Ids.readOrCreate(config.resolve("instance")), COLLECTOR, version, minecraft, server.usesAuthentication());
-            HttpTransport transport = new HttpTransport(
-                    settings.endpoint(),
-                    settings.key(),
-                    COLLECTOR + "/" + version + " (Minecraft " + minecraft + ")",
-                    Duration.ofSeconds(30));
+            String userAgent = COLLECTOR + "/" + version + " (Minecraft " + minecraft + ")";
+            HttpTransport transport =
+                    new HttpTransport(settings.endpoint(), settings.key(), userAgent, Duration.ofSeconds(30));
             Engine engine = new Engine(
                     collector, world, transport, new StateFile(config.resolve("state.json")), LOG, () -> readOnline(server));
             hopper = new Hopper(engine, LOG);
             hopper.start();
+            hiding = new Hiding(settings.endpoint(), settings.key(), userAgent, Duration.ofSeconds(15), LOG);
             LOGGER.info("Hopper is sending this server's stats to Flytower Stats");
         } catch (Exception e) {
             LOGGER.error("Hopper couldn't start, so it isn't sending stats", e);
             if (SMOKE) server.halt(false);
         }
+    }
+
+    /** For /stats hide and show, or null when this server isn't sending stats. */
+    static Hiding hiding() {
+        return hiding;
     }
 
     public static void joined(ServerPlayer player) {
@@ -109,6 +115,7 @@ public final class HopperFabric {
         if (SMOKE) LOGGER.info("Hopper smoke test: stopped");
         Hopper h = hopper;
         hopper = null;
+        hiding = null;
         if (h == null) return;
         try {
             h.stop(online(server), Instant.now());
@@ -147,6 +154,8 @@ public final class HopperFabric {
             throw new IllegalStateException("The stats counter accessor didn't apply");
         }
         online(server);
+        // From the console it only answers that it's for players, which CI looks for in the log.
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "stats hide");
         LOGGER.info("Hopper smoke test passed on Minecraft {}", version("minecraft"));
         server.halt(false);
     }
