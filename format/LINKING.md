@@ -1,7 +1,8 @@
 # Linking a player to a Flytower account
 
 How a collector offers `/stats link`, so a player can link themselves to their Flytower account.
-Linking is optional: nobody needs it to appear on a leaderboard. A code has six characters, lasts
+Linking is optional: nobody needs it to appear on a leaderboard. A link covers only the server it
+was made on, so a player links once on each. A code has six characters, lasts
 five minutes and works once.
 
 Both calls take the same server key as batches, in `Authorization: Bearer <server key>`, and plain
@@ -34,19 +35,18 @@ a player into typing a code for an account that isn't theirs. Once they agree, s
 with `"confirm": true`. It answers `{ "status": "linked", "account": "Matt" }`.
 
 `account` is `null` when the account has no display name. A player already linked to another
-account moves to the new one.
+account on this server moves to the new one; their links on other servers don't change.
 
 ## Problems
 
 Errors are RFC 7807 problem details, as for batches. Go by `type`, and tell the player:
 
-| Status | `type`                          | What it means                                         |
-| ------ | ------------------------------- | ----------------------------------------------------- |
-| 404    | `/problems/bad-code`            | The code is wrong, used or expired                    |
-| 403    | `/problems/linking-unavailable` | Stats hasn't turned linking on for this server        |
-| 403    | `/problems/offline-mode`        | The server is in offline mode, so UUIDs prove nothing |
-| 409    | `/problems/too-many-players`    | The account has as many players as it may             |
-| 429    | `/problems/slow-down`           | Too many tries; wait a minute                         |
-| 401    | `/problems/unauthorised`        | The server key isn't valid                            |
-| 422    | `/problems/invalid`             | The call doesn't match the format: a collector bug    |
-| 5xx    | anything, or no reply           | Ask the player to try again; never retry on your own  |
+| Status | `type`                       | What it means                                         |
+| ------ | ---------------------------- | ----------------------------------------------------- |
+| 404    | `/problems/bad-code`         | The code is wrong, used or expired                    |
+| 403    | `/problems/offline-mode`     | The server is in offline mode, so UUIDs prove nothing |
+| 409    | `/problems/too-many-players` | The account has as many players as it may             |
+| 429    | `/problems/slow-down`        | Too many tries; wait a minute                         |
+| 401    | `/problems/unauthorised`     | The server key isn't valid                            |
+| 422    | `/problems/invalid`          | The call doesn't match the format: a collector bug    |
+| 5xx    | anything, or no reply        | Ask the player to try again; never retry on your own  |

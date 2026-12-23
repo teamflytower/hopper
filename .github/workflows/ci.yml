@@ -63,4 +63,5 @@ jobs:
           grep -q 'Hopper smoke test passed' smoke.log
           grep -q 'Hopper smoke test: stopped' smoke.log
           grep -q 'Only a player can use this' smoke.log
+          grep -q 'That code is wrong' smoke.log
           test -s fabric/run/smoke/world/flytower-stats-world
