@@ -33,8 +33,8 @@ They can also link their player on this server to their Flytower account:
 - `/stats link <code>` uses a code from that page. It says whose account it is and asks before
   linking.
 
-Nobody needs to link to appear on a leaderboard. Flytower Stats decides which servers can link
-players, and a server in offline mode can't.
+A link covers this server only, and nobody needs one to appear on a leaderboard. Players can't link
+on a server in offline mode.
 
 ## What it keeps on disk
 
