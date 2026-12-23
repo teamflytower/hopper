@@ -225,6 +225,30 @@ class EngineTest {
         // Stats ignores the join it already has (same player, type and at).
     }
 
+    /** /stats setup, after the key was refused or while all is well. */
+    @Test
+    void aNewKeySendsEverythingStraightAway() {
+        set(NOTCH, "minecraft:jump", 4);
+        answers.add(problem("unauthorised", 401, null));
+        assertEquals(Engine.IDLE, step());
+        int[] elsewhere = {0};
+        engine.reconnect(body -> {
+            elsewhere[0]++;
+            return transport.send(body);
+        });
+        step();
+        assertNull(engine.stopped());
+        assertEquals(2, last().seq());
+        assertEquals(Map.of("minecraft:jump", 4), custom(last(), NOTCH));
+
+        // Not due for a minute and nothing has changed, but this key's server may have none of it.
+        engine.reconnect(transport);
+        step();
+        assertEquals(3, last().seq());
+        assertEquals(Map.of("minecraft:jump", 4), custom(last(), NOTCH));
+        assertEquals(1, elsewhere[0]);
+    }
+
     @Test
     void aProblemReturnsContentsToPendingAndSpendsTheSeq() {
         set(NOTCH, "minecraft:jump", 4);
